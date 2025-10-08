@@ -1,0 +1,15 @@
+package com.example.Manager_Stock_Api.enums;
+
+public enum NotificationType {
+    LOW_STOCK_ALERT,
+    OVERDUE_INVOICE_ALERT,
+    ORDER_APPROVAL_REQUEST,
+    ORDER_APPROVED,
+    ORDER_REJECTED,
+    TRIAL_EXPIRING,
+    SUBSCRIPTION_EXPIRING,
+    WELCOME_MESSAGE,
+    PASSWORD_RESET,
+    INVOICE_SENT,
+    PAYMENT_RECEIVED
+}

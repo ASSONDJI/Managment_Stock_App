@@ -31,6 +31,12 @@ public class SubscriptionService {
     }
 
     public Tenant createTenantWithTrial(String companyName) {
+        // Check if tenant with this company name already exists
+        Tenant existingTenant = tenantRepository.findByCompanyName(companyName);
+        if (existingTenant != null) {
+            throw new RuntimeException("A tenant with company name '" + companyName + "' already exists.");
+        }
+
         Tenant tenant = new Tenant();
         tenant.setCompanyName(companyName);
         tenant.setSubscriptionPlan(SubscriptionPlan.TRIAL);

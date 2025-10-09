@@ -7,6 +7,7 @@ import com.example.Manager_Stock_Api.dto.RegisterRequest;
 import com.example.Manager_Stock_Api.entity.Tenant;
 import com.example.Manager_Stock_Api.entity.User;
 import com.example.Manager_Stock_Api.enums.UserRole;
+import com.example.Manager_Stock_Api.repository.UserRepository;
 import com.example.Manager_Stock_Api.service.SubscriptionService;
 import com.example.Manager_Stock_Api.service.UserDetailsServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,29 +40,36 @@ public class AuthController {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    @Autowired
+    private UserRepository userRepository;
+
     @PostMapping("/register")
-    public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest request) {
-        // Créer un tenant avec période d'essai
-        Tenant tenant = subscriptionService.createTenantWithTrial(request.getCompanyName());
+    public ResponseEntity<?> register(@Valid @RequestBody RegisterRequest request) {
+        try {
+            // Créer un tenant avec période d'essai
+            Tenant tenant = subscriptionService.createTenantWithTrial(request.getCompanyName());
 
-        // Créer l'utilisateur admin
-        User user = new User();
-        user.setEmail(request.getEmail());
-        user.setPassword(passwordEncoder.encode(request.getPassword()));
-        user.setFirstName(request.getFirstName());
-        user.setLastName(request.getLastName());
-        user.setRole(UserRole.ADMIN);
-        user.setTenant(tenant);
-        user.setActive(true);
+            // Créer l'utilisateur admin
+            User user = new User();
+            user.setEmail(request.getEmail());
+            user.setPassword(passwordEncoder.encode(request.getPassword()));
+            user.setFirstName(request.getFirstName());
+            user.setLastName(request.getLastName());
+            user.setRole(UserRole.ADMIN);
+            user.setTenant(tenant);
+            user.setActive(true);
 
-        // Sauvegarder l'utilisateur (nécessite une méthode dans un service)
-        // Pour l'instant, on simule la réponse
+            // Sauvegarder l'utilisateur dans la base de données
+            userRepository.save(user);
 
-        // Générer le token
-        UserDetails userDetails = userDetailsService.loadUserByUsername(user.getEmail());
-        String token = jwtUtil.generateToken(userDetails, tenant.getId());
+            // Générer le token
+            UserDetails userDetails = userDetailsService.loadUserByUsername(user.getEmail());
+            String token = jwtUtil.generateToken(userDetails, tenant.getId());
 
-        return ResponseEntity.ok(new AuthResponse(token, tenant.getId(), tenant.getSubscriptionPlan().name()));
+            return ResponseEntity.ok(new AuthResponse(token, tenant.getId(), tenant.getSubscriptionPlan().name()));
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 
     @PostMapping("/login")
@@ -72,12 +80,13 @@ public class AuthController {
 
         UserDetails userDetails = (UserDetails) authentication.getPrincipal();
 
-        // Récupérer le tenant depuis la base de données (nécessite une méthode)
-        // Pour l'instant, on utilise un tenant par défaut
-        Long tenantId = 1L; // À remplacer par la logique réelle
+        // Récupérer l'utilisateur et son tenant
+        User user = userRepository.findByEmail(request.getEmail())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        Tenant tenant = user.getTenant();
 
-        String token = jwtUtil.generateToken(userDetails, tenantId);
+        String token = jwtUtil.generateToken(userDetails, tenant.getId());
 
-        return ResponseEntity.ok(new AuthResponse(token, tenantId, "PREMIUM"));
+        return ResponseEntity.ok(new AuthResponse(token, tenant.getId(), tenant.getSubscriptionPlan().name()));
     }
 }

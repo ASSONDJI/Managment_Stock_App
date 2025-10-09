@@ -1,0 +1,17 @@
+### 6.1 Fonctionnels
+- [ ] Authentification et inscription fonctionnelles
+- [ ] CRUD complet pour toutes les entités principales
+- [ ] Isolation des données par tenant vérifiée
+- [ ] Alertes automatiques opérationnelles
+- [ ] Calculs des métriques corrects
+- [ ] Notifications email envoyées correctement
+
+
+exemple quand le test est "OK"
+
+- [X] Authentification et inscription fonctionnelles
+- [X] CRUD complet pour toutes les entités principales
+- [X] Isolation des données par tenant vérifiée
+- [X] Alertes automatiques opérationnelles
+- [X] Calculs des métriques corrects
+- [X] Notifications email envoyées correctement
